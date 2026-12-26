@@ -1,6 +1,6 @@
 // 1. n8n Production Webhook URL
 
-const WEBHOOK_URL = "https://student-query.app.n8n.cloud/webhook/1b95a75f-4375-4ca2-b01a-6fde49b366ea";
+const WEBHOOK_URL = "https://bsss.app.n8n.cloud/webhook/student-query";
 
 
 // 2. Get HTML elements
