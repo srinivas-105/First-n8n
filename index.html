@@ -1,64 +1,64 @@
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>AI Student Assistant</title>
-
-    <!-- Connecting CSS -->
-    <link rel="stylesheet" href="style.css">
-</head>
-
-<body>
-
-    <div class="container">
-
-        <h1>AI Student Assistant</h1>
-
-        <p>Ask your technical questions and get AI-powered answers.</p>
-
-        <form id="questionForm">
-
-            <label for="studentName">Student Name</label>
-
-            <input
-                type="text"
-                id="studentName"
-                placeholder="Enter your name"
-                required
-            >
-
-            <label for="question">Your Question</label>
-
-            <textarea
-                id="question"
-                placeholder="Enter your technical question"
-                required
-            ></textarea>
-
-            <button type="submit" id="submitButton">
-                Submit Question
-            </button>
-
-        </form>
-
-        <div id="status"></div>
-
-        <div id="answerBox" class="answer-box">
-
-            <h3>AI Generated Answer</h3>
-
-            <div id="answer"></div>
-
-        </div>
-
-    </div>
-
-    <!-- Connecting JavaScript -->
-    <script src="script.js"></script>
-
-</body>
-</html>
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(#ced9d6 1px,transparent 1px) 0 0/22px 22px,#f1f6f4;color:#143432;font:16px/1.5 system-ui,sans-serif}
+main{width:min(550px,92%);margin:8vh auto}
+header{display:flex;align-items:center;gap:10px;font-weight:700;margin:0 0 20px}
+svg{background:#006c5c;border-radius:12px;padding:8px}
+small{margin-left:auto;background:#fff2d4;color:#815400;border-radius:20px;padding:4px 12px}
+form{padding:clamp(20px,5vw,40px);border-radius:24px;background:white;border:1px solid #dde6e2;box-shadow:0 16px 50px #173b3610}
+h1{font-size:clamp(26px,6vw,34px);letter-spacing:-1.2px;margin:0 0 24px}
+label{display:block;font-size:14px;font-weight:650;margin:18px 0 7px}
+input,textarea,button{display:block;width:100%;border:1px solid #c4d3cf;border-radius:12px;padding:13px 15px;font:inherit;color:inherit}
+textarea{resize:vertical;min-height:140px}
+:focus-visible{outline:3px solid #70dbc9}
+button{margin-top:24px;background:#006c5c;color:white;cursor:pointer;font-weight:650;border:none}
+button:hover{background:#005247}button:disabled{opacity:.65;cursor:wait}
+output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf8f4;padding:16px;border-radius:12px;margin-top:20px}
+output:empty{display:none}output.error{background:#fff0eb;color:#93280e}
+</style>
+<main>
+<header><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M1 9l11-6 11 6-11 6zM5 11v6q7 6 14 0v-6M22 10v8"/></svg>Student Assistant<small>Test mode</small></header>
+<form>
+<h1>Ask a question</h1>
+<label for="student">Your name</label>
+<input id="student" name="name" autocomplete="name" placeholder="Enter your name" required>
+<label for="question">Your question</label>
+<textarea id="question" name="question" placeholder="How does a webhook work?" required></textarea>
+<button>Send question &nbsp; →</button>
+<output aria-live="polite"></output>
+</form></main>
+<script>
+const url='https://bsss.app.n8n.cloud/webhook/student-query';
+const form=document.querySelector('form'),btn=form.querySelector('button'),out=form.querySelector('output');
+function reply(data){
+ if(Array.isArray(data))return data.map(reply).join('\n');
+ if(data && typeof data==='object'){
+ for(const key of ['answer','output','reply','response','text','message','content','data','json'])
+ if(data[key]!=null)return reply(data[key]);
+ return JSON.stringify(data,null,2);
+ }
+ return String(data??'');
+}
+form.onsubmit=async event=>{
+ event.preventDefault();
+ if(btn.disabled)return;
+ const name=form.elements.namedItem('name').value.trim(),question=form.elements.question.value.trim();
+ out.className='error';
+ if(!name||!question){out.textContent='Please enter both your name and a question.';return}
+ const initial=btn.textContent,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+ btn.disabled=true;btn.textContent='Sending…';out.textContent='';
+ try{
+ const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,question}),signal:controller.signal});
+ const raw=(await res.text()).trim();
+ if(!res.ok){out.textContent=res.status===404?'Test webhook unavailable. Click Listen for test event in n8n and try again.':'Webhook error ('+res.status+'). Check the n8n execution.';return}
+ let data=raw;
+ try{data=JSON.parse(raw)}catch{}
+ out.className='';
+ out.textContent=reply(data)||'Question sent. The webhook returned no answer.';
+ }catch(e){out.textContent=e.name==='AbortError'?'Timed out. Check n8n before resending.':'Could not read the response. Check the n8n test listener, network and CORS settings.'}
+ finally{clearTimeout(timer);btn.disabled=false;btn.textContent=initial}
+};
+</script></html>
