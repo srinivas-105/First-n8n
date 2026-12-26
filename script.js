@@ -1,6 +1,6 @@
 // 1. n8n Production Webhook URL
 
-const WEBHOOK_URL = "https://bsss.app.n8n.cloud/webhook-test/student-query";
+const WEBHOOK_URL = "https://bsss.app.n8n.cloud/webhook/student-query";
 
 
 
